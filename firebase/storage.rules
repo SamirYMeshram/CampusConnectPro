@@ -1,0 +1,26 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() { return request.auth != null; }
+    function isImage() { return request.resource.contentType.matches('image/.*'); }
+    function isPdf() { return request.resource.contentType == 'application/pdf'; }
+    function under(sizeMb) { return request.resource.size < sizeMb * 1024 * 1024; }
+
+    match /profiles/{uid}/{fileName} {
+      allow read: if signedIn();
+      allow write: if signedIn() && request.auth.uid == uid && isImage() && under(5);
+    }
+    match /posts/{uid}/{fileName} {
+      allow read: if signedIn();
+      allow write: if signedIn() && request.auth.uid == uid && isImage() && under(10);
+    }
+    match /notes/{uid}/{fileName} {
+      allow read: if signedIn();
+      allow write: if signedIn() && request.auth.uid == uid && isPdf() && under(40);
+    }
+    match /chat/{chatId}/{uid}/{fileName} {
+      allow read, write: if signedIn() && request.auth.uid == uid && under(20);
+    }
+    match /{allPaths=**} { allow read, write: if false; }
+  }
+}

@@ -1,0 +1,14 @@
+OPEN THIS FOLDER IN ANDROID STUDIO:
+
+CampusConnectPro
+
+Run steps:
+1. File > Open > select the CampusConnectPro folder.
+2. Wait for Gradle sync.
+3. Run app.
+4. It runs in demo mode without google-services.json.
+
+Important:
+- Do not open only the app folder.
+- Use JDK 17.
+- This project intentionally uses AGP 8.7.3 to avoid AGP 9 built-in Kotlin source-set problems.

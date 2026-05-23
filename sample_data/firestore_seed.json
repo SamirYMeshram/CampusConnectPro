@@ -1,0 +1,29 @@
+{
+  "users": [
+    {"uid":"u1","name":"Aarav Sharma","role":"Student","department":"Computer Science","verified":true,"blocked":false,"reputationPoints":3420},
+    {"uid":"u2","name":"Dr. Meera Iyer","role":"Faculty","department":"Computer Science","verified":true,"blocked":false,"reputationPoints":5200},
+    {"uid":"u3","name":"Kabir Khan","role":"ClubAdmin","department":"Electronics","verified":true,"blocked":false,"reputationPoints":4100},
+    {"uid":"u4","name":"Nisha Verma","role":"Moderator","department":"IT","verified":true,"blocked":false,"reputationPoints":6200},
+    {"uid":"u5","name":"Campus Admin","role":"MainAdmin","department":"Administration","verified":true,"blocked":false,"reputationPoints":9000}
+  ],
+  "posts": [
+    {"postId":"p1","authorId":"u5","category":"Announcement","content":"Placement orientation moved to Seminar Hall A."},
+    {"postId":"p2","authorId":"u2","category":"Academic","content":"Verified DBMS Unit 4 notes uploaded."},
+    {"postId":"p3","authorId":"u3","category":"Club","content":"48-hour hackathon registrations are live."}
+  ],
+  "events": [
+    {"eventId":"e1","title":"Campus AI HackFest","category":"Hackathon","capacity":160,"registrationCount":126,"approvalStatus":"Approved"},
+    {"eventId":"e2","title":"DBMS Exam Booster","category":"Workshop","capacity":120,"registrationCount":86,"approvalStatus":"Approved"},
+    {"eventId":"e3","title":"Startup Pitch Night","category":"Competition","capacity":240,"registrationCount":140,"approvalStatus":"Approved"}
+  ],
+  "notes": [
+    {"noteId":"n1","title":"DBMS Unit 4 Complete Notes","approvalStatus":"Approved","verifiedByFaculty":true},
+    {"noteId":"n2","title":"Android Compose Cheat Sheet","approvalStatus":"Approved","verifiedByFaculty":false},
+    {"noteId":"n3","title":"Operating Systems Crash Revision","approvalStatus":"Approved","verifiedByFaculty":true}
+  ],
+  "complaints": [
+    {"complaintId":"c1","ticketNumber":"CC-48291","status":"InProgress","priority":"High"},
+    {"complaintId":"c2","ticketNumber":"CC-48113","status":"UnderReview","priority":"Medium"},
+    {"complaintId":"c3","ticketNumber":"CC-47991","status":"Resolved","priority":"Low"}
+  ]
+}

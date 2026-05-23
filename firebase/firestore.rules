@@ -1,0 +1,115 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function userDoc() { return get(/databases/$(database)/documents/users/$(uid())); }
+    function isAdmin() { return signedIn() && userDoc().data.role in ['MainAdmin', 'Moderator']; }
+    function isFaculty() { return signedIn() && userDoc().data.role == 'Faculty'; }
+    function isClubAdmin() { return signedIn() && userDoc().data.role == 'ClubAdmin'; }
+    function verified() { return signedIn() && userDoc().data.verified == true && userDoc().data.blocked != true; }
+    function owner(field) { return signedIn() && resource.data[field] == uid(); }
+
+    match /users/{userId} {
+      allow read: if signedIn();
+      allow create: if signedIn() && userId == uid();
+      allow update: if signedIn() && (
+        (userId == uid() && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role','verified','blocked','reputationPoints'])) ||
+        isAdmin()
+      );
+      allow delete: if isAdmin();
+    }
+
+    match /posts/{postId} {
+      allow read: if signedIn();
+      allow create: if verified() && request.resource.data.authorId == uid();
+      allow update, delete: if owner('authorId') || isAdmin();
+      match /comments/{commentId} {
+        allow read: if signedIn();
+        allow create: if verified() && request.resource.data.authorId == uid();
+        allow update, delete: if owner('authorId') || isAdmin();
+      }
+      match /likes/{likeId} {
+        allow read: if signedIn();
+        allow write: if verified() && likeId == uid();
+      }
+    }
+
+    match /events/{eventId} {
+      allow read: if signedIn() && resource.data.approvalStatus == 'Approved' || isAdmin();
+      allow create: if verified() && (isFaculty() || isClubAdmin() || isAdmin());
+      allow update: if isAdmin() || resource.data.organizerId == uid();
+      allow delete: if isAdmin() || resource.data.organizerId == uid();
+    }
+
+    match /eventRegistrations/{registrationId} {
+      allow read: if signedIn() && (resource.data.userId == uid() || isAdmin());
+      allow create: if verified() && request.resource.data.userId == uid();
+      allow update: if isAdmin();
+      allow delete: if owner('userId') || isAdmin();
+    }
+
+    match /notes/{noteId} {
+      allow read: if signedIn() && resource.data.approvalStatus == 'Approved' || isAdmin() || isFaculty();
+      allow create: if verified() && request.resource.data.uploadedBy == uid();
+      allow update: if owner('uploadedBy') || isAdmin() || isFaculty();
+      allow delete: if owner('uploadedBy') || isAdmin();
+    }
+
+    match /lostFoundItems/{itemId} {
+      allow read: if signedIn();
+      allow create: if verified() && request.resource.data.postedBy == uid();
+      allow update, delete: if owner('postedBy') || isAdmin();
+    }
+
+    match /marketplace/{listingId} {
+      allow read: if signedIn();
+      allow create: if verified() && request.resource.data.sellerId == uid();
+      allow update, delete: if owner('sellerId') || isAdmin();
+    }
+
+    match /complaints/{complaintId} {
+      allow create: if verified() && request.resource.data.userId == uid();
+      allow read: if isAdmin() || isFaculty() || resource.data.userId == uid() || resource.data.visibility == 'Public';
+      allow update: if isAdmin() || isFaculty() || resource.data.userId == uid();
+      allow delete: if isAdmin();
+      match /timeline/{itemId} {
+        allow read: if signedIn();
+        allow write: if isAdmin() || isFaculty();
+      }
+    }
+
+    match /chats/{chatId} {
+      allow read, update: if signedIn() && uid() in resource.data.participants;
+      allow create: if verified() && uid() in request.resource.data.participants;
+      match /messages/{messageId} {
+        allow read: if signedIn() && uid() in get(/databases/$(database)/documents/chats/$(chatId)).data.participants;
+        allow create: if verified() && request.resource.data.senderId == uid() && uid() in get(/databases/$(database)/documents/chats/$(chatId)).data.participants;
+      }
+    }
+
+    match /announcements/{announcementId} {
+      allow read: if signedIn();
+      allow create, update, delete: if isAdmin() || isFaculty() || isClubAdmin();
+    }
+
+    match /clubs/{clubId} {
+      allow read: if signedIn();
+      allow create, update, delete: if isAdmin() || resource.data.adminId == uid();
+      match /members/{memberId} { allow read: if signedIn(); allow write: if isAdmin() || memberId == uid(); }
+      match /joinRequests/{requestId} { allow read, write: if signedIn(); }
+    }
+
+    match /reports/{reportId} {
+      allow create: if verified() && request.resource.data.reportedBy == uid();
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /notifications/{notificationId} {
+      allow read, update, delete: if signedIn() && resource.data.userId == uid();
+      allow create: if isAdmin();
+    }
+
+    match /{document=**} { allow read, write: if false; }
+  }
+}
